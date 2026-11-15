@@ -10,48 +10,7 @@ A Retrieval-Augmented Generation (RAG) chatbot that enables users to upload PDF 
 💬 Interactive chat interface
 ⚡ Automated RAG pipeline with n8n
 ☁️ Cloud deployment with Vercel and Railway
-🏗️ System Architecture
-                    +----------------------+
-                    |     React Frontend   |
-                    |      (Vercel)        |
-                    +----------+-----------+
-                               |
-                      Upload PDF / Query
-                               |
-                    +----------v-----------+
-                    |         n8n          |
-                    |     (Railway)        |
-                    +----------+-----------+
-                               |
-          +--------------------+--------------------+
-          |                                         |
-          |                                         |
-+---------v---------+                     +----------v----------+
-| PDF Processing    |                     | Hugging Face        |
-| Text Chunking     |                     | Embedding Model     |
-+---------+---------+                     +----------+----------+
-          |                                         |
-          +--------------------+--------------------+
-                               |
-                         Vector Embeddings
-                               |
-                        +------v-------+
-                        |   ChromaDB   |
-                        |  (Railway)   |
-                        +------+-------+
-                               |
-                    Retrieve Relevant Chunks
-                               |
-                        +------v-------+
-                        | Llama 3      |
-                        | (Ollama)     |
-                        +------+-------+
-                               |
-                        AI Generated Answer
-                               |
-                    +----------v-----------+
-                    |     React UI         |
-                    +----------------------+
+
 🛠️ Tech Stack
 Frontend
 React.js
