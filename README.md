@@ -1,5 +1,7 @@
 # RAG System
 
+**[Try the live demo](https://rag-system-lemon.vercel.app/)**
+
 Ask a question about a PDF and follow the citation to the page that supports the answer. Start with the fictional [Harbor Library Room Booking Guide](rag-ui/public/sample/harbor-library-room-booking-guide.pdf) and ask **How do I cancel my reservation?** The answer links to page 3.
 
 ![The RAG System demo showing a cancellation answer and a page 3 citation](docs/demo.png)
