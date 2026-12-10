@@ -1,0 +1,65 @@
+{
+  "title": "Harbor Library Room Booking Guide",
+  "pages": [
+    {
+      "title": "Reservations",
+      "passages": [
+        {
+          "heading": "Booking window",
+          "text": "Reserve a study room up to 14 days in advance. Bookings open at 9 a.m. local time.",
+          "terms": "early far ahead before opens opening available availability"
+        },
+        {
+          "heading": "Session length",
+          "text": "Each session lasts up to two hours. A library member may hold one active room reservation at a time.",
+          "terms": "long duration limit maximum many simultaneous sessions stay"
+        },
+        {
+          "heading": "Who can book",
+          "text": "Anyone with an active Harbor Library card may reserve a room. Room reservations are free.",
+          "terms": "eligible eligibility need require membership cost charge price fee pay"
+        }
+      ]
+    },
+    {
+      "title": "Your visit",
+      "passages": [
+        {
+          "heading": "Check-in",
+          "text": "Check in at the front desk with your library card. The library releases your room 15 minutes after your scheduled start time if you have not checked in.",
+          "terms": "arrive arrival late lateness grace period lose"
+        },
+        {
+          "heading": "Room capacity",
+          "text": "A standard study room seats four people. The group study room seats eight people.",
+          "terms": "many fit hold size accommodate large small bigger seating guests"
+        },
+        {
+          "heading": "Room equipment",
+          "text": "Every study room has a whiteboard and Wi-Fi. The group study room also has an HDMI display.",
+          "terms": "provide available include screen monitor internet wifi"
+        }
+      ]
+    },
+    {
+      "title": "Changes and access",
+      "passages": [
+        {
+          "heading": "Cancellations",
+          "text": "Cancel using the link in your confirmation email or call the front desk. Please cancel at least one hour before your reservation starts.",
+          "terms": "canceling cancellation notice change deadline late earlier advance"
+        },
+        {
+          "heading": "Accessible entrance",
+          "text": "Use the east entrance for step-free access. An elevator beside the front desk serves both study-room floors.",
+          "terms": "accessibility wheelchair stairs lift accessible reach way enter stepfree"
+        },
+        {
+          "heading": "Food and drinks",
+          "text": "Covered drinks are allowed in study rooms. Please eat food in the lobby seating area.",
+          "terms": "bring beverage drink snack lunch permitted can allowed"
+        }
+      ]
+    }
+  ]
+}

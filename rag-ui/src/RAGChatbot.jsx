@@ -1,12 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 
-const N8N_UPLOAD_WEBHOOK = "https://n8n-production-3ac2.up.railway.app/webhook/ingest";
-const N8N_CHAT_WEBHOOK   = "https://n8n-production-3ac2.up.railway.app/webhook/ask";
+const N8N_UPLOAD_WEBHOOK = "/api/local/upload";
+const N8N_CHAT_WEBHOOK = "/api/local/chat";
 
 export default function RAGChatbot() {
   const [messages, setMessages] = useState([
     { role: "assistant", content: "Hi! How can I help you today?", id: Date.now() },
   ]);
+  const [sessionId] = useState(() => crypto.randomUUID());
   const [input, setInput]           = useState("");
   const [uploading, setUploading]   = useState(false);
   const [thinking, setThinking]     = useState(false);
@@ -45,7 +46,12 @@ export default function RAGChatbot() {
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
-    if (!file || file.type !== "application/pdf") return;
+    if (!file) return;
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) {
+      setMessages((prev) => [...prev, { role: "assistant", content: "Select a PDF file.", id: Date.now() }]);
+      e.target.value = "";
+      return;
+    }
 
     setUploadedFile(file);
     setUploading(true);
@@ -54,6 +60,7 @@ export default function RAGChatbot() {
     const formData = new FormData();
     formData.append("file", file);
     formData.append("fileName", file.name);
+    formData.append("sessionId", sessionId);
 
     try {
       const res = await fetch(N8N_UPLOAD_WEBHOOK, { method: "POST", body: formData });
@@ -67,7 +74,7 @@ export default function RAGChatbot() {
       setUploadStatus("error");
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: `❌ Failed to process **${file.name}**. Make sure n8n is running on localhost:5678. Error: ${err.message}`, id: Date.now() },
+        { role: "assistant", content: `❌ Failed to process **${file.name}**. Check the n8n upload workflow and local environment. Error: ${err.message}`, id: Date.now() },
       ]);
     } finally {
       setUploading(false);
@@ -87,7 +94,7 @@ export default function RAGChatbot() {
       const res = await fetch(N8N_CHAT_WEBHOOK, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chatInput: query, sessionId: "ui-session-1" }),
+        body: JSON.stringify({ chatInput: query, sessionId }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
@@ -137,7 +144,7 @@ export default function RAGChatbot() {
             id="pdf-upload"
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.doc,.docx,image/png,image/jpeg,image/jpg,image/webp,image/gif"
+            accept=".pdf,application/pdf"
             style={{ display: "none" }}
             onChange={handleFileUpload}
             disabled={uploading}
@@ -155,9 +162,9 @@ export default function RAGChatbot() {
         <div style={s.sideBottom}>
           <div style={s.statusRow}>
             <span style={s.statusDot} />
-            <span style={s.statusText}>n8n localhost:5678</span>
+            <span style={s.statusText}>Local n8n workspace</span>
           </div>
-          <p style={s.hint}>Edit webhook URLs in the source if your n8n runs on a different port.</p>
+          <p style={s.hint}>Webhook URLs are configured in the local environment.</p>
         </div>
       </aside>
 
@@ -250,13 +257,6 @@ function FileTypeIcon({ name = "" }) {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#C49FEE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/>
-    </svg>
-  );
-}
-function FileIcon() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" />
     </svg>
   );
 }

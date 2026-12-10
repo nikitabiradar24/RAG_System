@@ -1,251 +1,49 @@
-# 📚 RAG Chatbot using React, n8n, ChromaDB & Llama 3
+# RAG System
 
-A **Retrieval-Augmented Generation (RAG)** chatbot that enables users to upload PDF documents and ask questions about their content using natural language. The application leverages **n8n** for workflow orchestration, **ChromaDB** for vector storage, **Hugging Face** for embeddings, **Llama 3 (Ollama)** as the Large Language Model (LLM), and **React.js** for an interactive frontend.
+Ask a question about a PDF and follow the citation to the page that supports the answer. Start with the fictional [Harbor Library Room Booking Guide](rag-ui/public/sample/harbor-library-room-booking-guide.pdf) and ask **How do I cancel my reservation?** The answer links to page 3.
 
----
+![The RAG System demo showing a cancellation answer and a page 3 citation](docs/demo.png)
 
-## 🚀 Features
+## Run locally
 
-- 📄 Upload PDF documents
-- ✂️ Automatic document parsing and chunking
-- 🧠 Generate embeddings using Hugging Face
-- 🔍 Store and retrieve embeddings from ChromaDB
-- 🤖 Context-aware responses using Llama 3 (Ollama)
-- 💬 Interactive chat interface
-- ⚡ Automated RAG pipeline with n8n
-- ☁️ Cloud deployment with Vercel and Railway
-
----
-
-# 🏗️ System Architecture
-
-```
-                    +----------------------+
-                    |     React Frontend   |
-                    |      (Vercel)        |
-                    +----------+-----------+
-                               |
-                      Upload PDF / Query
-                               |
-                    +----------v-----------+
-                    |         n8n          |
-                    |     (Railway)        |
-                    +----------+-----------+
-                               |
-          +--------------------+--------------------+
-          |                                         |
-          |                                         |
-+---------v---------+                     +----------v----------+
-| PDF Processing    |                     | Hugging Face        |
-| Text Chunking     |                     | Embedding Model     |
-+---------+---------+                     +----------+----------+
-          |                                         |
-          +--------------------+--------------------+
-                               |
-                         Vector Embeddings
-                               |
-                        +------v-------+
-                        |   ChromaDB   |
-                        |  (Railway)   |
-                        +------+-------+
-                               |
-                    Retrieve Relevant Chunks
-                               |
-                        +------v-------+
-                        | Llama 3      |
-                        | (Ollama)     |
-                        +------+-------+
-                               |
-                        AI Generated Answer
-                               |
-                    +----------v-----------+
-                    |     React UI         |
-                    +----------------------+
-```
-
----
-
-# 🛠️ Tech Stack
-
-### Frontend
-- React.js
-- JavaScript
-- HTML5
-- CSS3
-
-### Backend
-- n8n Workflow Automation
-
-### Large Language Model
-- Llama 3 (Ollama)
-
-### Embedding Model
-- Hugging Face Embeddings
-
-### Vector Database
-- ChromaDB
-
-### Deployment
-- Vercel (Frontend)
-- Railway (Backend & ChromaDB)
-
-### APIs
-- REST APIs
-- Webhooks
-
----
-
-# 📂 Project Structure
-
-```
-RAG-Chatbot/
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── App.jsx
-│
-├── backend/
-│   ├── n8n Workflows
-│   └── ChromaDB
-│
-├── README.md
-└── .env
-```
-
----
-
-# ⚙️ Installation
-
-## 1. Clone the Repository
+Use Node.js 22.12 or later in an active LTS release.
 
 ```bash
-git clone https://github.com/nikitabiradar24/rag-chatbot.git
-
-cd rag-chatbot
+git clone https://github.com/nikitabiradar24/RAG_System.git
+cd RAG_System/rag-ui
+npm ci
+npm run dev
 ```
 
----
+Open the local address printed by Vite. Try a suggested question, then ask **What is the Wi-Fi password?** to see how the demo handles a question the guide leaves unanswered.
 
-## 2. Install Frontend Dependencies
+## How the sample demo works
 
-```bash
-cd frontend
-
-npm install
-
-npm start
+```mermaid
+flowchart LR
+    Guide[Page-numbered guide data] --> PDF[Sample PDF]
+    Guide --> Index[Passage index]
+    Question[Question] --> Match[Lexical retrieval]
+    Index --> Match
+    Match --> Answer[Verbatim excerpt or no match]
+    Answer --> Citation[Source page link]
+    Citation --> PDF
 ```
 
----
+The public demo uses browser-side lexical retrieval over nine passages from a single PDF. It scores matches against section headings and declines when it cannot pick a unique best passage. This keeps the demo usable without credentials or a running model. The small index uses hand-authored synonyms and works best with one topic per question. The PDF and the index share [one source file](rag-ui/src/sample-guide.json), so page numbers and excerpts can be checked together. To regenerate the PDF after editing that file, install ReportLab and run `python scripts/build_sample_pdf.py` from the repository root.
 
-## 3. Start Ollama
+## Evaluation
 
-```bash
-ollama run llama3
-```
+Run `npm test` from `rag-ui/`. The [18 sample questions](rag-ui/test/sampleSearch.test.js) check that 13 answerable questions return the expected excerpt and page, and that five unsupported questions are declined. On this fixed sample suite, the demo returned **13/13 correct excerpts and pages** and made **5/5 correct declines**. Run `npm run lint` and `npm run build` from the same directory.
 
----
+## Local n8n integration
 
-## 4. Start ChromaDB
+For the original PDF upload and chat interface, copy [`rag-ui/.env.example`](rag-ui/.env.example) to `rag-ui/.env.local`, set `VITE_ENABLE_LOCAL_N8N=true`, and set the two webhook URLs for your n8n workflows. Restart the Vite development server. The Vite proxy keeps the webhook addresses outside the client bundle.
 
-```bash
-chroma run
-```
+The upload hook receives multipart fields `file`, `fileName`, and `sessionId`. The chat hook receives JSON with `chatInput` and `sessionId`. An n8n workflow can use that session ID to scope retrieval and conversation history. This mode requires your running ingestion and chat workflows. The architecture from the original project uses n8n, ChromaDB, and Ollama with Llama 3. Workflow exports are required to reproduce that backend.
 
-or
+## Deploy on Vercel
 
-```bash
-docker run -p 8000:8000 chromadb/chroma
-```
+Import the GitHub repository in Vercel and set **Root Directory** to `rag-ui` and **Framework Preset** to **Vite**. The default build command is `npm run build` and the output directory is `dist`. The sample demo builds with no environment variables. After deployment, open the public URL in a signed-out browser, ask the cancellation question, and follow the page 3 citation.
 
----
-
-## 5. Start n8n
-
-```bash
-n8n start
-```
-
----
-
-# 🔗 Configure Webhooks
-
-Update the webhook URLs in your React application.
-
-```javascript
-Upload Webhook:
-http://localhost:5678/webhook-test/ingest
-
-Chat Webhook:
-http://localhost:5678/webhook-test/ask
-```
-
----
-
-# 📖 Workflow
-
-1. User uploads a PDF document.
-2. n8n receives the uploaded file.
-3. The document is parsed and split into smaller chunks.
-4. Hugging Face generates vector embeddings for each chunk.
-5. Embeddings are stored in ChromaDB.
-6. User asks a question.
-7. The query is embedded and matched against stored vectors.
-8. ChromaDB retrieves the most relevant document chunks.
-9. The retrieved context is passed to Llama 3 running on Ollama.
-10. Llama 3 generates a context-aware answer.
-11. The response is displayed in the React application.
-
----
-
-# ☁️ Deployment
-
-## Frontend
-- **Platform:** Vercel
-- **Framework:** React.js
-
-## Backend
-- **Platform:** Railway
-- **Services:**
-  - n8n Workflow Automation
-  - ChromaDB Vector Database
-
----
-
-# 📸 Application Features
-
-- 📄 Upload PDF documents
-- 🔍 Semantic search over uploaded documents
-- 💬 AI-powered question answering
-- 📚 Context-aware retrieval using RAG
-- ⚡ Fast document indexing
-- 🎨 Responsive chat interface
-
----
-
-# 🔮 Future Enhancements
-
-- Multiple document support
-- Authentication & user management
-- Conversation history
-- Source citations
-- Streaming AI responses
-- Support for multiple LLMs
-- Cloud storage integration
-
----
-
-# 👩‍💻 Author
-
-**Nikita Biradar**
-
-- **GitHub:** https://github.com/nikitabiradar24
-- **LinkedIn:** https://www.linkedin.com/in/nikita-biradar/
-
----
-
-# ⭐ Support
-
-If you found this project helpful, please consider giving it a ⭐ on GitHub.
+Built by [Nikita Biradar](https://github.com/nikitabiradar24).
